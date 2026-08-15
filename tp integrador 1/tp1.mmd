@@ -1,0 +1,84 @@
+classDiagram
+    class Pedido {
+        - int numeroPedido
+        - DateTime fechaCreacion
+        - DateTime fechaDeseadaEntrega
+        - EstadoPedido estado
+        - String mensajeDedicatoria
+        - double total
+        + autorizarPago() bool
+        + actualizarEstado(EstadoPedido nuevoEstado)
+        + cancelar() bool
+    }
+
+    class Cliente {
+        - String nombre
+        - String paisOrigen
+        - String ciudadOrigen
+    }
+
+    class Destinatario {
+        - String nombre
+        - String direccionCompleta
+        - String telefono
+        - String email
+    }
+
+    class ArregloFloral {
+        - String codigo
+        - String nombre
+        - String descripcion
+        - double precio
+    }
+
+    class TarjetaCredito {
+        - String numero
+        - String nombreTitular
+        - String tipo
+        - Date fechaVencimiento
+        - String codigoSeguridad
+    }
+
+    class FloreriaAsociada {
+        - int idFloreria
+        - String nombre
+        - String pais
+        - String ciudad
+        - String zonaCobertura
+        + consultarPedidosAsignados()
+    }
+
+    class PlanillaEntrega {
+        - int idPlanilla
+        - Date fechaEmision
+        - String zona
+        - DateTime fechaHoraEntregaReal
+        + registrarEntrega(DateTime fechaHora)
+        + registrarFallo()
+    }
+
+    class Vehiculo {
+        - String patente
+        - String descripcion
+    }
+
+
+    class EstadoPedido {
+        INICIADO
+        AUTORIZADO
+        PREPARADO
+        EN_REPARTO
+        ENTREGADO
+        FALLIDO
+        CANCELADO
+    }
+
+
+    Cliente "1" --> "0..*" Pedido : realiza
+    Pedido "1" *-- "1" Destinatario : se entrega a
+    Pedido "1" --> "1" ArregloFloral : incluye
+    Pedido "1" --> "1" TarjetaCredito : se abona con
+    FloreriaAsociada "1" --> "0..*" Pedido : procesa (destino)
+    PlanillaEntrega "0..1" o-- "1..*" Pedido : agrupa
+    PlanillaEntrega "0..*" --> "1" Vehiculo : asignada a
+    Pedido ..> EstadoPedido : usa
