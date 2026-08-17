@@ -3,11 +3,6 @@ from datetime import datetime
 from typing import List
 from enum import Enum
 
-
-# -------------------------
-# ENUM
-# -------------------------
-
 class EstadoPedido(Enum):
     INICIADO = "INICIADO"
     AUTORIZADO = "AUTORIZADO"
@@ -17,11 +12,6 @@ class EstadoPedido(Enum):
     FALLIDO = "FALLIDO"
     CANCELADO = "CANCELADO"
 
-
-# -------------------------
-# CLIENTE
-# -------------------------
-
 class Cliente(BaseModel):
     nombre: str
     paisOrigen: str
@@ -30,11 +20,6 @@ class Cliente(BaseModel):
 
     def consultarPedidosAsignados(self):
         return self.pedidos
-
-
-# -------------------------
-# FLORERIA ASOCIADA
-# -------------------------
 
 class FloreriaAsociada(BaseModel):
     idFloreria: int
@@ -47,21 +32,11 @@ class FloreriaAsociada(BaseModel):
     def consultarPedidosAsignados(self):
         return self.pedidos
 
-
-# -------------------------
-# DESTINATARIO
-# -------------------------
-
 class Destinatario(BaseModel):
     nombre: str
     direccionCompleta: str
     telefono: str
     email: str
-
-
-# -------------------------
-# ARREGLO FLORAL
-# -------------------------
 
 class ArregloFloral(BaseModel):
     codigo: str
@@ -69,31 +44,15 @@ class ArregloFloral(BaseModel):
     descripcion: str
     precio: float
 
-
-# -------------------------
-# TARJETA DE CREDITO
-# -------------------------
-
 class TarjetaCredito(BaseModel):
     numero: str
     nombreTitular: str
     tipo: str
     fechaVencimiento: datetime
-    codigoSeguridad: str
-
-
-# -------------------------
-# VEHICULO
-# -------------------------
 
 class Vehiculo(BaseModel):
     patente: str
     descripcion: str
-
-
-# -------------------------
-# PEDIDO
-# -------------------------
 
 class Pedido(BaseModel):
     numeroPedido: int
@@ -124,11 +83,6 @@ class Pedido(BaseModel):
 
         return False
 
-
-# -------------------------
-# PLANILLA DE ENTREGA
-# -------------------------
-
 class PlanillaEntrega(BaseModel):
     idPlanilla: int
     fechaEmision: datetime
@@ -147,11 +101,6 @@ class PlanillaEntrega(BaseModel):
     def registrarFallo(self):
         for pedido in self.pedidos:
             pedido.actualizarEstado(EstadoPedido.FALLIDO)
-
-
-# -------------------------
-# EJEMPLO DE USO
-# -------------------------
 
 destinatario = Destinatario(
     nombre="Juan Perez",
