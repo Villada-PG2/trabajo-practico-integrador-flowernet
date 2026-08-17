@@ -1,0 +1,215 @@
+from pydantic import BaseModel, model_validator
+from datetime import datetime
+from typing import List
+from enum import Enum
+
+
+# -------------------------
+# ENUM
+# -------------------------
+
+class EstadoPedido(Enum):
+    INICIADO = "INICIADO"
+    AUTORIZADO = "AUTORIZADO"
+    PREPARADO = "PREPARADO"
+    EN_REPARTO = "EN REPARTO"
+    ENTREGADO = "ENTREGADO"
+    FALLIDO = "FALLIDO"
+    CANCELADO = "CANCELADO"
+
+
+# -------------------------
+# CLIENTE
+# -------------------------
+
+class Cliente(BaseModel):
+    nombre: str
+    paisOrigen: str
+    ciudadOrigen: str
+    pedidos: List["Pedido"] = []
+
+    def consultarPedidosAsignados(self):
+        return self.pedidos
+
+
+# -------------------------
+# FLORERIA ASOCIADA
+# -------------------------
+
+class FloreriaAsociada(BaseModel):
+    idFloreria: int
+    nombre: str
+    pais: str
+    ciudad: str
+    zonaCobertura: str
+    pedidos: List["Pedido"] = []
+
+    def consultarPedidosAsignados(self):
+        return self.pedidos
+
+
+# -------------------------
+# DESTINATARIO
+# -------------------------
+
+class Destinatario(BaseModel):
+    nombre: str
+    direccionCompleta: str
+    telefono: str
+    email: str
+
+
+# -------------------------
+# ARREGLO FLORAL
+# -------------------------
+
+class ArregloFloral(BaseModel):
+    codigo: str
+    nombre: str
+    descripcion: str
+    precio: float
+
+
+# -------------------------
+# TARJETA DE CREDITO
+# -------------------------
+
+class TarjetaCredito(BaseModel):
+    numero: str
+    nombreTitular: str
+    tipo: str
+    fechaVencimiento: datetime
+    codigoSeguridad: str
+
+
+# -------------------------
+# VEHICULO
+# -------------------------
+
+class Vehiculo(BaseModel):
+    patente: str
+    descripcion: str
+
+
+# -------------------------
+# PEDIDO
+# -------------------------
+
+class Pedido(BaseModel):
+    numeroPedido: int
+    fechaCreacion: datetime
+    fechaDeseadaEntrega: datetime
+    estado: EstadoPedido
+    mensajeDedicatoria: str
+    total: float
+
+    destinatario: Destinatario
+    arregloFloral: ArregloFloral
+    tarjetaCredito: TarjetaCredito
+
+    def autorizarPago(self) -> bool:
+        if self.total > 0:
+            self.estado = EstadoPedido.AUTORIZADO
+            return True
+
+        return False
+
+    def actualizarEstado(self, nuevoEstado: EstadoPedido):
+        self.estado = nuevoEstado
+
+    def cancelar(self) -> bool:
+        if self.estado != EstadoPedido.ENTREGADO:
+            self.estado = EstadoPedido.CANCELADO
+            return True
+
+        return False
+
+
+# -------------------------
+# PLANILLA DE ENTREGA
+# -------------------------
+
+class PlanillaEntrega(BaseModel):
+    idPlanilla: int
+    fechaEmision: datetime
+    zona: str
+    fechaHoraEntregaReal: datetime | None = None
+
+    pedidos: List[Pedido]
+    vehiculo: Vehiculo | None = None
+
+    def registrarEntrega(self, fechaHora: datetime):
+        self.fechaHoraEntregaReal = fechaHora
+
+        for pedido in self.pedidos:
+            pedido.actualizarEstado(EstadoPedido.ENTREGADO)
+
+    def registrarFallo(self):
+        for pedido in self.pedidos:
+            pedido.actualizarEstado(EstadoPedido.FALLIDO)
+
+
+# -------------------------
+# EJEMPLO DE USO
+# -------------------------
+
+destinatario = Destinatario(
+    nombre="Juan Perez",
+    direccionCompleta="Av. Siempre Viva 123",
+    telefono="3511234567",
+    email="juan@gmail.com"
+)
+
+arreglo = ArregloFloral(
+    codigo="AF001",
+    nombre="Ramo de Rosas",
+    descripcion="Ramo de rosas rojas",
+    precio=25000
+)
+
+tarjeta = TarjetaCredito(
+    numero="1234567890123456",
+    nombreTitular="Francisco Murua",
+    tipo="Visa",
+    fechaVencimiento=datetime(2028, 5, 1),
+    codigoSeguridad="123"
+)
+
+pedido = Pedido(
+    numeroPedido=1,
+    fechaCreacion=datetime(2026, 8, 17, 10, 30),
+    fechaDeseadaEntrega=datetime(2026, 8, 18, 15, 0),
+    estado=EstadoPedido.INICIADO,
+    mensajeDedicatoria="Feliz cumpleaños",
+    total=25000,
+    destinatario=destinatario,
+    arregloFloral=arreglo,
+    tarjetaCredito=tarjeta
+)
+
+vehiculo = Vehiculo(
+    patente="AB123CD",
+    descripcion="Camioneta de reparto"
+)
+
+planilla = PlanillaEntrega(
+    idPlanilla=1,
+    fechaEmision=datetime(2026, 8, 17, 9, 0),
+    zona="Centro",
+    pedidos=[pedido],
+    vehiculo=vehiculo
+)
+
+print(pedido)
+
+pedido.autorizarPago()
+
+print(pedido)
+
+planilla.registrarEntrega(
+    datetime(2026, 8, 18, 15, 30)
+)
+
+print(pedido)
+
+print(planilla.model_dump())
